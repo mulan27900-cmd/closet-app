@@ -1,7 +1,7 @@
 /* 인터넷 없이도 열리게: 앱 파일을 휴대폰에 저장해 두고 거기서 연다.
    새 버전을 올리면 다음에 열 때 뒤에서 받아 두었다가, 그다음 열 때 바뀐다.
    CACHE 이름은 build.py가 파일 내용으로 정한다. */
-const CACHE="closet-86f9aec55eff";
+const CACHE="closet-302254be15e9";
 const APP=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png",
   "vendor/xlsx-0.18.5.full.min.js","vendor/jszip-3.10.1.min.js"];
 

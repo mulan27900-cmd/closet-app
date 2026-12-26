@@ -284,6 +284,7 @@ textarea{min-height:64px;resize:vertical}
     <div class="shop-kinds" role="tablist" aria-label="쇼핑 종류">
       <button class="chip" type="button" id="kindClothes" aria-pressed="true">옷</button>
       <button class="chip" type="button" id="kindBeauty" aria-pressed="false">화장품</button>
+      <button class="chip" type="button" id="kindNail" aria-pressed="false">네일</button>
     </div>
     <form class="shop-add" id="shopForm">
       <input type="text" id="shopName" aria-label="살 것" placeholder="살 것 (예: 베이지 트렌치코트)" maxlength="60">
@@ -607,7 +608,9 @@ function render(){
   tab==="clothes"?renderClothes():renderOutfits();
 }
 
-/* ---------- 쇼핑 리스트: 옷 / 화장품 → 상위 분류 → 하위 분류 → 살 것 (분류는 접었다 폈다) ---------- */
+/* 쇼핑 리스트 큰 구분 */
+const SHOP_KINDS=["옷","화장품","네일"];
+/* ---------- 쇼핑 리스트: 옷 / 화장품 / 네일 → 상위 분류 → 하위 분류 → 살 것 (분류는 접었다 폈다) ---------- */
 let shop=[], scol=null, shopKind="옷", shopDoneOpen=false, shopDelArmed=null, shopEditing=null;
 let sgroups=[], gcol=null, groupEditing=null, groupDelArmed=null, addingGroup=null, noneCollapsed=false;
 const lastGroup={};
@@ -633,7 +636,7 @@ function shopEditRow(s){
   let kind=s.kind||"옷";const kinds=mk("div","seg");
   let sel=groupSelect(kind,validGid(s));
   const selWrap=mk("label","gpick");selWrap.append(mk("span",null,"분류"),sel);
-  ["옷","화장품"].forEach(k=>{const b=mk("button","chip",k);b.type="button";b.setAttribute("aria-pressed",kind===k);
+  SHOP_KINDS.forEach(k=>{const b=mk("button","chip",k);b.type="button";b.setAttribute("aria-pressed",kind===k);
     b.onclick=()=>{kind=k;[...kinds.children].forEach(x=>x.setAttribute("aria-pressed",x===b));const ns=groupSelect(kind,"");sel.replaceWith(ns);sel=ns};kinds.append(b)});
   const acts=mk("div","acts");const cancel=mk("button","btn","취소");cancel.type="button";const save=mk("button","btn primary","저장");save.type="submit";acts.append(kinds,cancel,save);
   cancel.onclick=()=>{shopEditing=null;renderShop()};
@@ -748,9 +751,8 @@ function topBlock(g,todo,tops){
 }
 function renderShop(){
   const todoOf=k=>shop.filter(s=>s.kind===k&&!s.done).length;
-  $("kindClothes").textContent="옷 "+todoOf("옷");$("kindBeauty").textContent="화장품 "+todoOf("화장품");
-  $("kindClothes").setAttribute("aria-pressed",shopKind==="옷");$("kindBeauty").setAttribute("aria-pressed",shopKind==="화장품");
-  $("shopName").placeholder=shopKind==="옷"?"살 것 (예: 베이지 트렌치코트)":"살 것 (예: 선크림, 립밤)";
+  [["kindClothes","옷"],["kindBeauty","화장품"],["kindNail","네일"]].forEach(([id,k])=>{$(id).textContent=k+" "+todoOf(k);$(id).setAttribute("aria-pressed",shopKind===k)});
+  $("shopName").placeholder={"옷":"살 것 (예: 베이지 트렌치코트)","화장품":"살 것 (예: 선크림, 립밤)","네일":"살 것 (예: 젤 네일 스티커, 큐티클 오일)"}[shopKind]||"살 것";
   const prevSel=$("shopGroup").value;const ns=groupSelect(shopKind,lastGroup[shopKind]??prevSel);ns.id="shopGroup";$("shopGroup").replaceWith(ns);
   ns.onchange=()=>{lastGroup[shopKind]=ns.value};
   const mine=shop.filter(s=>s.kind===shopKind);
@@ -769,10 +771,11 @@ function renderShop(){
   $("shopDoneWrap").hidden=!done.length;
   $("shopDoneToggle").textContent=(shopDoneOpen?"▾ ":"▸ ")+"산 것 "+done.length+"개";$("shopDoneToggle").setAttribute("aria-expanded",shopDoneOpen);
   const D=$("shopDone");D.hidden=!shopDoneOpen;D.replaceChildren(...(shopDoneOpen?done.map(shopRow):[]));
-  $("shopEmpty").hidden=todo.length>0||tops.length>0;$("shopEmptyTitle").textContent=shopKind==="옷"?"살 옷이 없어요":"살 화장품이 없어요";
+  $("shopEmpty").hidden=todo.length>0||tops.length>0;$("shopEmptyTitle").textContent={"옷":"살 옷이 없어요","화장품":"살 화장품이 없어요","네일":"살 네일 용품이 없어요"}[shopKind]||"살 것이 없어요";
 }
 $("kindClothes").onclick=()=>{shopKind="옷";shopDelArmed=null;groupEditing=null;addingGroup=null;renderShop()};
 $("kindBeauty").onclick=()=>{shopKind="화장품";shopDelArmed=null;groupEditing=null;addingGroup=null;renderShop()};
+$("kindNail").onclick=()=>{shopKind="네일";shopDelArmed=null;groupEditing=null;addingGroup=null;renderShop()};
 $("shopDoneToggle").onclick=()=>{shopDoneOpen=!shopDoneOpen;renderShop()};
 $("shopForm").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("shopName").value.trim();if(!name){$("shopName").focus();return}
