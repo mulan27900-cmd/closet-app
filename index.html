@@ -503,7 +503,15 @@ textarea{min-height:64px;resize:vertical}
 
   const caps={db,assets,mcp,downloads};
   /* 인터넷 없이도 열리게 (sw.js) */
-  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+    const hadController=!!navigator.serviceWorker.controller;let reloaded=false;
+    /* 새 버전이 설치되면 한 번만 새로고침해서 바로 보이게 */
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!reloaded){reloaded=true;location.reload()}});
+    addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(reg=>{
+      /* 홈 화면 앱은 닫아도 뒤에 남아 있다가 이어서 열려서, 돌아올 때마다 새 버전 확인 */
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+    }).catch(()=>{})});
+  }
   window.claude={use:async name=>{await ready();return caps[name]||null}};
   /* 앱 코드가 쓰는 사진 주소 */
   window.__blobURL=id=>blobURLs[id]||"";
@@ -1427,7 +1435,7 @@ function showNotice(msg){const n=$("notice");n.textContent=msg||"옷장을 저�
   const wrap=document.createElement("div");wrap.className="import-box";
   wrap.innerHTML='<button class="bopt" type="button" id="bImport"><b>백업 파일 불러오기</b><small>예전에 저장한 zip(사진 포함) 또는 원본데이터.json을 고르면 옷·코디·쇼핑 리스트를 이 기기로 옮겨요. 같은 항목은 백업 내용으로 덮어써요.</small></button>'+
     '<input type="file" id="bImportFile" accept=".zip,.json,application/zip,application/json" hidden>'+
-    '<p class="bnote local-note">이 독립 버전은 데이터를 <b>이 휴대폰(이 브라우저) 안에만</b> 저장해요. 다른 기기와 연동되지 않으니, 가끔 백업해 두세요.</p>';
+    '<p class="bnote local-note">앱 버전 261226-ca5b86 · 이 독립 버전은 데이터를 <b>이 휴대폰(이 브라우저) 안에만</b> 저장해요. 다른 기기와 연동되지 않으니, 가끔 백업해 두세요.</p>';
   sheet.insertBefore(wrap,status);
   const input=document.getElementById("bImportFile");
   document.getElementById("bImport").onclick=()=>input.click();
